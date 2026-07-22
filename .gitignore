@@ -1,0 +1,23 @@
+# Virtual Environment
+.venv/
+
+# Python Cache
+__pycache__/
+*.py[cod]
+
+# VS Code
+.vscode/
+
+# Dataset
+dataset/raw/
+dataset/raw_old/
+dataset/processed/*.csv
+
+# Keep README if present
+!dataset/README.md
+
+# Models
+saved_models/*.pth
+
+# Logs
+*.log
