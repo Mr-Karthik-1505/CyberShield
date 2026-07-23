@@ -21,3 +21,6 @@ saved_models/*.pth
 
 # Logs
 *.log
+
+# Generated graph
+graph/graph_data.pt
