@@ -1,0 +1,9 @@
+fastapi
+uvicorn
+python-multipart
+pandas
+numpy
+torch
+torch-geometric
+scikit-learn
+joblib

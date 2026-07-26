@@ -1,4 +1,5 @@
 import torch
+import numpy as np
 from sklearn.neighbors import NearestNeighbors
 
 from graph.graph_utils import (
@@ -6,6 +7,39 @@ from graph.graph_utils import (
     split_features_labels,
     encode_labels,
 )
+
+def add_new_node(graph, new_node, k=9):
+    """
+    Add a new node to an existing graph.
+
+    Parameters
+    ----------
+    graph : torch_geometric.data.Data
+    new_node : numpy.ndarray or torch.Tensor
+        Shape: (78,)
+    k : int
+        Number of nearest neighbours.
+
+    Returns
+    -------
+    Updated graph
+    """
+
+    if isinstance(new_node, np.ndarray):
+        new_node = torch.tensor(
+            new_node,
+            dtype=torch.float
+        )
+
+    if new_node.dim() == 1:
+        new_node = new_node.unsqueeze(0)
+
+    graph.x = torch.cat(
+        [graph.x, new_node],
+        dim=0
+    )
+
+    return graph
 
 def build_knn_graph(X, k=10):
     """

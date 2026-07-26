@@ -1,6 +1,10 @@
 import torch
+import joblib
 from torch_geometric.data import Data
-from utils.config import GRAPH_DATA_PATH
+from utils.config import (
+    GRAPH_DATA_PATH,
+    LABEL_ENCODER_PATH
+)
 
 from graph.graph_utils import (
     load_scaled_dataset,
@@ -13,6 +17,20 @@ from graph.graph_builder import (
     create_edge_list,
     create_edge_index,
 )
+def create_masks(num_nodes):
+
+    torch.manual_seed(42)
+    indices = torch.randperm(num_nodes)
+    train_size = int(num_nodes * 0.70)
+    val_size = int(num_nodes * 0.15)
+    test_size = num_nodes - train_size - val_size  
+    train_mask = torch.zeros(num_nodes, dtype=torch.bool)
+    val_mask = torch.zeros(num_nodes, dtype=torch.bool)
+    test_mask = torch.zeros(num_nodes, dtype=torch.bool) 
+    train_mask[indices[:train_size]] = True
+    val_mask[indices[train_size:train_size + val_size]] = True
+    test_mask[indices[train_size + val_size:]] = True
+    return train_mask, val_mask, test_mask
 
 def build_graph_dataset():
 
@@ -42,8 +60,10 @@ def build_graph_dataset():
         dtype=torch.long
     )
 
-    print("\nTensor Shapes")
+    # Create train, validation and test masks
+    train_mask, val_mask, test_mask = create_masks(len(X))
 
+    print("\nTensor Shapes")
     print(f"X : {X.shape}")
     print(f"y : {y.shape}")
     print(f"edge_index : {edge_index.shape}")
@@ -51,21 +71,37 @@ def build_graph_dataset():
     graph = Data(
         x=X,
         edge_index=edge_index,
-        y=y
+        y=y,
+        train_mask=train_mask,
+        val_mask=val_mask,
+        test_mask=test_mask
     )
 
     print("\nGraph Summary")
     print(graph)
 
+    print("\nTrain Nodes :", graph.train_mask.sum().item())
+    print("Validation Nodes :", graph.val_mask.sum().item())
+    print("Test Nodes :", graph.test_mask.sum().item())
+
     print("\nSaving graph...")
 
     torch.save(graph, GRAPH_DATA_PATH)
 
-    print(f"Graph saved successfully!")
-
+    print("Graph saved successfully!")
     print(f"Location : {GRAPH_DATA_PATH}")
 
+    print("\nSaving Label Encoder...")
+
+    joblib.dump(
+        label_encoder,
+        LABEL_ENCODER_PATH
+    )
+
+    print(f"Label Encoder saved to: {LABEL_ENCODER_PATH}")
+
     return graph, label_encoder
+
 
 if __name__ == "__main__":
     graph, label_encoder = build_graph_dataset()
