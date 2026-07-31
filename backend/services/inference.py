@@ -57,9 +57,16 @@ class GATInference:
                 pred.cpu().numpy()
             )
 
-        summary = dict(
-            Counter(labels)
-        )
+            # Normalize attack names
+            labels = [
+                label.replace("�", "-")
+                    .replace("–", "-")
+                    .replace("—", "-")
+                    .strip()
+                for label in labels
+            ]
+
+            summary = dict(Counter(labels))
 
         return {
             "labels": labels,
