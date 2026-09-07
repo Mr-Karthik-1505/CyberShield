@@ -1,0 +1,29 @@
+.loading-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+  color: #67e8f9;
+}
+
+.loading-spinner {
+  width: 42px;
+  height: 42px;
+  border: 3px solid rgba(0, 229, 255, 0.15);
+  border-top: 3px solid #00e5ff;
+  border-radius: 50%;
+  animation: cyberSpin 0.8s linear infinite;
+  margin-bottom: 15px;
+}
+
+.loading-container p {
+  font-size: 14px;
+  letter-spacing: 0.5px;
+}
+
+@keyframes cyberSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
